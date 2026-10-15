@@ -290,7 +290,7 @@ class AutocompleteTest extends TestBase
             ->addPhrases('test_remove_phrase_by_array', $phrases);
         $this->assertSame([$phrase], $this->autocomplete->search('test_remove_phrase_by_array', 'phrase'));
 
-        sleep(5);
+        usleep(5100000); // 5s ttl + 100ms margin for the expiry boundary
 
         $this->assertSame([], $this->autocomplete->search('test_remove_phrase_by_array', 'phrase'));
     }
