@@ -9,11 +9,13 @@ jobs:
             fail-fast: false
             matrix:
                 os: [ubuntu-latest]
-                php: [7.3, 7.4, 8.0, 8.1, 8.2, 8.3]
-                laravel: [11.*, 10.*, 9.*, 8.*, 7.*, 6.*]
+                php: [7.3, 7.4, 8.0, 8.1, 8.2, 8.3, 8.4]
+                laravel: [12.*, 11.*, 10.*, 9.*, 8.*, 7.*, 6.*]
                 redis-version: [4, 5, 6, 7]
                 dependency-version: [prefer-lowest, prefer-stable]
                 include:
+                    - laravel: 12.*
+                      testbench: 10.*
                     - laravel: 11.*
                       testbench: 9.*
                     - laravel: 10.*
@@ -33,12 +35,16 @@ jobs:
                       php: 8.2
                     - laravel: 6.*
                       php: 8.3
+                    - laravel: 6.*
+                      php: 8.4
                     - laravel: 7.*
                       php: 8.1
                     - laravel: 7.*
                       php: 8.2
                     - laravel: 7.*
                       php: 8.3
+                    - laravel: 7.*
+                      php: 8.4
                     - laravel: 8.*
                       php: 8.1
                       dependency-version: prefer-lowest
@@ -46,18 +52,24 @@ jobs:
                       php: 8.2
                     - laravel: 8.*
                       php: 8.3
+                    - laravel: 8.*
+                      php: 8.4
                     - laravel: 9.*
                       php: 7.3
                     - laravel: 9.*
                       php: 7.4
                     - laravel: 9.*
                       php: 8.3
+                    - laravel: 9.*
+                      php: 8.4
                     - laravel: 10.*
                       php: 7.3
                     - laravel: 10.*
                       php: 7.4
                     - laravel: 10.*
                       php: 8.0
+                    - laravel: 10.*
+                      php: 8.4
                     - laravel: 11.*
                       php: 7.3
                     - laravel: 11.*
@@ -66,15 +78,23 @@ jobs:
                       php: 8.0
                     - laravel: 11.*
                       php: 8.1
+                    - laravel: 12.*
+                      php: 7.3
+                    - laravel: 12.*
+                      php: 7.4
+                    - laravel: 12.*
+                      php: 8.0
+                    - laravel: 12.*
+                      php: 8.1
 
         name: Php${{ matrix.php }} - Redis${{ matrix.redis-version }} - Laravel${{ matrix.laravel }} - ${{ matrix.dependency-version }} - ${{ matrix.os }}
 
         steps:
             -   name: Checkout code
-                uses: actions/checkout@v2
+                uses: actions/checkout@v4
 
             -   name: Cache dependencies
-                uses: actions/cache@v2
+                uses: actions/cache@v4
                 with:
                     path: ~/.composer/cache/files
                     key: dependencies-laravel-${{ matrix.laravel }}-php-${{ matrix.php }}-composer-${{ hashFiles('composer.json') }}
@@ -93,6 +113,7 @@ jobs:
 
             -   name: Install dependencies
                 run: |
+                    composer config policy.advisories.block false
                     composer require "laravel/framework:${{ matrix.laravel }}" "orchestra/testbench:${{ matrix.testbench }}" --no-interaction --no-update
                     composer update --${{ matrix.dependency-version }} --prefer-dist --no-interaction --no-suggest
             -   name: Execute tests
