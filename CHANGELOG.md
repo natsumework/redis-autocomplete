@@ -2,6 +2,9 @@
 
 All notable changes to `redis-autocomplete` will be documented in this file.
 
+## Unreleased
+- Support Laravel 13
+
 ## 1.2.0 - 2026-10-15
 - Support Laravel 12
 
